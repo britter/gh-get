@@ -9,7 +9,7 @@ WORKDIR /workspace/gh-get
 RUN go build
 
 # Stage 2: Test Image
-FROM maniator/gh:v2.106.0@sha256:5a4d8b3f3d12645a45beee23bbea932ce7fa4f98ff0a0488cc6f3df3cf0b3caf
+FROM maniator/gh:v2.106.1@sha256:f11e4ae2d06b290ef5444960fe92b3ebd1bfe5d88f45436a7b34d6f517ba247c
 
 COPY --from=builder /workspace/gh-get /workspace/gh-get
 
