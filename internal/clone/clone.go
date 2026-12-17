@@ -17,7 +17,8 @@ import (
 )
 
 // Clone clones target.Repository into clonePath. If target.Fork is set, the
-// cloned origin remote is renamed to upstream and the fork is added as origin.
+// cloned origin remote is renamed to upstream and the fork is added as origin,
+// and the upstream repository is set as the default repository for gh.
 // diag receives verbose diagnostic messages; pass io.Discard to suppress them.
 func Clone(target github.CloneTarget, clonePath string, diag io.Writer) error {
 	cloneURL := "https://github.com/" + target.Repository.Owner + "/" + target.Repository.Name + ".git"
@@ -172,5 +173,19 @@ func setupForkRemotes(r *git.Repository, fork *github.Repository, diag io.Writer
 	if _, err := r.CreateRemote(&gitconfig.RemoteConfig{Name: "origin", URLs: []string{forkURL}}); err != nil {
 		return err
 	}
-	return nil
+	return setGhDefaultRepo(r, diag)
+}
+
+// setGhDefaultRepo sets the upstream repository as the default repository gh
+// uses inside this clone, the same way `gh repo set-default upstream` does:
+// the value `base` of the `gh-resolved` key marks the remote's repository as
+// the default.
+func setGhDefaultRepo(r *git.Repository, diag io.Writer) error {
+	fmt.Fprintln(diag, "Setting upstream as the default repository for gh")
+	cfg, err := r.Config()
+	if err != nil {
+		return err
+	}
+	cfg.Raw.SetOption("remote", "upstream", "gh-resolved", "base")
+	return r.Storer.SetConfig(cfg)
 }

@@ -50,7 +50,7 @@ After adding the function, `get britter/gh-get` will clone the repository and dr
 
 ### Forking
 
-When you don't have write access to a repository, gh-get will ask whether you want to fork it first. If you answer yes, the fork is created under your account and cloned into `$HOME/github/$YOUR_USERNAME/$REPO`.
+When you don't have write access to a repository, gh-get will ask whether you want to fork it first. If you answer yes, the fork is created under your account and cloned into `$HOME/github/$YOUR_USERNAME/$REPO`. The original repository is set as the default repository for `gh` in the clone (like `gh repo fork` does), so commands like `gh pr create` or `gh issue list` target the upstream repo.
 
 You can also pass `--fork` to skip the prompt and always fork:
 

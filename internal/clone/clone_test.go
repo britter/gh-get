@@ -26,6 +26,17 @@ func TestExists(t *testing.T) {
 	}
 }
 
+// ghResolved returns the value of the `gh-resolved` config key of the given
+// remote, or "" if unset. This is the key `gh repo set-default` writes.
+func ghResolved(t *testing.T, r *git.Repository, remote string) string {
+	t.Helper()
+	cfg, err := r.Config()
+	if err != nil {
+		t.Fatalf("config: %v", err)
+	}
+	return cfg.Raw.Section("remote").Subsection(remote).Option("gh-resolved")
+}
+
 // When the existing clone points origin at the original and a fork is requested,
 // Sync reconfigures remotes: origin -> fork, upstream -> original.
 func TestSyncReconfiguresRemotesForFork(t *testing.T) {
@@ -62,6 +73,12 @@ func TestSyncReconfiguresRemotesForFork(t *testing.T) {
 	if got := origin.Config().URLs[0]; got != forkURL {
 		t.Errorf("origin URL = %q, want %q", got, forkURL)
 	}
+	if got := ghResolved(t, r, "upstream"); got != "base" {
+		t.Errorf("upstream gh-resolved = %q, want %q", got, "base")
+	}
+	if got := ghResolved(t, r, "origin"); got != "" {
+		t.Errorf("origin gh-resolved = %q, want unset", got)
+	}
 }
 
 // When the user declines the reconfigure prompt, remotes are left untouched.
@@ -91,6 +108,9 @@ func TestSyncDeclineLeavesRemotesUntouched(t *testing.T) {
 	}
 	if got := origin.Config().URLs[0]; got != originalURL {
 		t.Errorf("origin URL changed to %q, want %q", got, originalURL)
+	}
+	if got := ghResolved(t, r, "origin"); got != "" {
+		t.Errorf("origin gh-resolved = %q, want unset", got)
 	}
 }
 
